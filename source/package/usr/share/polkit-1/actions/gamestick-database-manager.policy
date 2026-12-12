@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<policyconfig>
+    <vendor>Wiktor Czaja (wiki)</vendor>
+
+    <action id="pl.wiktorczaja.gamestick.manage-card">
+
+        <description>Access GameStick microSD card</description>
+        <description xml:lang="pl">Dostęp do karty microSD GameStick</description>
+
+        <message>Administrator authentication is required to access the GameStick card.</message>
+        <message xml:lang="pl">Dostęp do karty GameStick wymaga autoryzacji administratora.</message>
+
+        <defaults>
+            <allow_any>no</allow_any>
+            <allow_inactive>no</allow_inactive>
+            <allow_active>auth_admin</allow_active>
+        </defaults>
+
+        <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/gamestick-manager/card_helper.py</annotate>
+
+    </action>
+</policyconfig>

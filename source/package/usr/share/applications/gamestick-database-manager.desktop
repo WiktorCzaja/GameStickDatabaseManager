@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=GameStick Database Manager
+Comment=Manage GameStick microSD game collections
+Comment[pl]=Zarządzanie kolekcją gier GameStick
+Exec=gamestick-database-manager
+Icon=gamestick-database-manager
+Terminal=false
+Categories=Game;Utility;
+StartupNotify=true

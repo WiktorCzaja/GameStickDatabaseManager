@@ -1,0 +1,10 @@
+Package: gamestick-database-manager
+Version: 1.0
+Architecture: all
+Section: games
+Priority: optional
+Maintainer: Wiktor Czaja (wiki) <wiktorc80@gmail.com>
+Depends: python3 (>= 3.11), python3-pyside6.qtcore, python3-pyside6.qtgui, python3-pyside6.qtwidgets, qt6-translations-l10n, pkexec, polkitd, util-linux, mount, dosfstools, mtools, e2fsprogs
+Description: GameStick Database Manager
+ Free and open source application for managing GameStick
+ microSD game collections, ROM files and game databases.
