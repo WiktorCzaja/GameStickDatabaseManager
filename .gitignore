@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+*.db
+*.db-wal
+*.db-shm
+*.img
+*.imgc
+backups/
+build/
+dist/
+*.spec
+workspace/
