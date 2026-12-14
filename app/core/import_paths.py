@@ -1,12 +1,14 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Autor: Wiktor Czaja (wiki)
 
+from app.core.paths import DATA_ROOT
+
 from pathlib import Path
 from uuid import uuid4
 
 
 WORKSPACE = (
-    Path(__file__).resolve().parents[2]
+    DATA_ROOT
     / "workspace"
 ).resolve()
 

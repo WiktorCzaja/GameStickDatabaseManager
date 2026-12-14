@@ -1,6 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Autor: Wiktor Czaja (wiki)
 
+from app.core.paths import DATA_ROOT, EXPORT_TEST_DIR
+
+from app.core.system_environment import system_environment
+
 import os
 import stat
 from pathlib import Path
@@ -13,9 +17,7 @@ from app.core.card_detector import (
     ROMS_SIZE,
 )
 
-TEST_IMAGE = Path(
-    "/media/wiktor/OS/GameStickExportTest/export_test.img"
-)
+TEST_IMAGE = EXPORT_TEST_DIR / "export_test.img"
 
 
 def validate_export_image(image_path):
@@ -75,7 +77,7 @@ def validate_export_database(database_path):
     import sqlite3
     from contextlib import closing
 
-    workspace = Path(__file__).resolve().parents[2] / "workspace"
+    workspace = DATA_ROOT / "workspace"
     path = Path(database_path).absolute()
 
     if path.resolve() != path:
@@ -147,7 +149,7 @@ def extract_export_data(image_path):
 
     validate_export_image(image_path)
 
-    workspace = Path(__file__).resolve().parents[2] / "workspace"
+    workspace = DATA_ROOT / "workspace"
     export_dir = workspace / "export"
 
     if export_dir.resolve() != export_dir:
@@ -249,7 +251,7 @@ def prepare_ext3_filesystem(image_path):
         raise NotImplementedError("Wymagany system Linux.")
 
     export_dir = (
-        Path(__file__).resolve().parents[2]
+        DATA_ROOT
         / "workspace" / "export"
     )
 
@@ -289,7 +291,7 @@ def prepare_ext3_filesystem(image_path):
         capture_output=True,
         text=True,
         timeout=120,
-        env={**os.environ, "LC_ALL": "C"}
+        env=system_environment({"LC_ALL": "C"})
     )
 
     if result.returncode not in (0, 1):
@@ -305,7 +307,7 @@ def prepare_ext3_filesystem(image_path):
         capture_output=True,
         text=True,
         timeout=120,
-        env={**os.environ, "LC_ALL": "C"}
+        env=system_environment({"LC_ALL": "C"})
     )
 
     if verification.returncode != 0:
@@ -335,7 +337,7 @@ def run_export_debugfs(image_path, command, writable=False):
         raise PermissionError("Nie uruchamiaj eksportu jako root.")
 
     export_dir = (
-        Path(__file__).resolve().parents[2]
+        DATA_ROOT
         / "workspace" / "export"
     )
 
@@ -377,11 +379,9 @@ def run_export_debugfs(image_path, command, writable=False):
         capture_output=True,
         text=True,
         timeout=120,
-        env={
-            **os.environ,
-            "LC_ALL": "C",
+        env=system_environment({"LC_ALL": "C",
             "DEBUGFS_PAGER": "cat",
-        }
+        })
     )
 
     if result.returncode != 0:
@@ -480,11 +480,9 @@ def extract_ext3_database(image_path, expected_size):
             capture_output=True,
             text=True,
             timeout=120,
-            env={
-                **os.environ,
-                "LC_ALL": "C",
+            env=system_environment({"LC_ALL": "C",
                 "DEBUGFS_PAGER": "cat",
-            }
+            })
         )
 
         if result.returncode != 0:
@@ -604,11 +602,9 @@ def _write_ext3_database(target, validation, original=None):
                     capture_output=True,
                     text=True,
                     timeout=120,
-                    env={
-                        **os.environ,
-                        "LC_ALL": "C",
+                    env=system_environment({"LC_ALL": "C",
                         "DEBUGFS_PAGER": "cat",
-                    }
+                    })
                 )
 
                 if result.returncode != 0:
@@ -623,7 +619,7 @@ def _write_ext3_database(target, validation, original=None):
                 capture_output=True,
                 text=True,
                 timeout=120,
-                env={**os.environ, "LC_ALL": "C"}
+                env=system_environment({"LC_ALL": "C"})
             )
 
             if verification.returncode != 0:
@@ -691,7 +687,7 @@ def prepare_physical_ext3_export(
         raise PermissionError("Wymagany Linux bez uprawnien root.")
 
     export_dir = (
-        Path(__file__).resolve().parents[2]
+        DATA_ROOT
         / "workspace" / "export"
     )
 

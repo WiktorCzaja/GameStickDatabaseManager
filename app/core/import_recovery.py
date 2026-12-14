@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Autor: Wiktor Czaja (wiki)
 
+from app.core.paths import DATA_ROOT
+
 import json
 import re
 import hashlib
@@ -14,7 +16,7 @@ from app.core.platform_mapping import (
 )
 
 
-PROJECT = Path(__file__).resolve().parents[2]
+PROJECT = DATA_ROOT
 WORKSPACE = (PROJECT / "workspace").resolve()
 BACKUPS = (PROJECT / "backups" / "import").resolve()
 

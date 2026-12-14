@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Autor: Wiktor Czaja (wiki)
 
+from app.core.paths import DATA_ROOT
+
 import sqlite3
 
 from pathlib import Path
@@ -46,7 +48,7 @@ def _rename_game(database_path, root, game_id, new_name):
     editor = GameEditor(database_path)
 
     workspace = (
-        Path(__file__).resolve().parents[2]
+        DATA_ROOT
         / "workspace"
     ).resolve()
 

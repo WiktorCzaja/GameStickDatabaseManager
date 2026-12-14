@@ -3,6 +3,7 @@
 
 import os
 import subprocess
+from app.core.system_environment import system_environment
 import stat
 
 from pathlib import Path
@@ -46,6 +47,7 @@ def extract_database(image):
             cwd=image.parent,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
+            env=system_environment(),
             timeout=45
         )
 

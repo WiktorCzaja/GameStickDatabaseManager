@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Autor: Wiktor Czaja (wiki)
 
+from app.core.paths import ASSETS, SETTINGS_NAME, WORKSPACE
+
 from PySide6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout,
     QHBoxLayout, QPushButton, QLabel,
@@ -201,7 +203,7 @@ class MainWindow(QMainWindow):
     def window_settings(self):
 
         return QSettings(
-            "GameStickDatabaseManager",
+            SETTINGS_NAME,
             "WindowSettings"
         )
 
@@ -416,7 +418,7 @@ class MainWindow(QMainWindow):
         from PySide6.QtWidgets import QDialog, QDialogButtonBox
         from PySide6.QtGui import QPixmap, QIcon
 
-        assets = Path(__file__).resolve().parents[2] / "assets"
+        assets = ASSETS
 
         dialog = QDialog(self)
         dialog.setWindowTitle(self.tr('O programie'))
@@ -543,8 +545,7 @@ class MainWindow(QMainWindow):
             return None
 
         workspace = (
-            Path(__file__).resolve().parents[2]
-            / "workspace"
+            WORKSPACE
         ).resolve()
 
         database = Path(self.db.path).resolve()
@@ -940,8 +941,7 @@ class MainWindow(QMainWindow):
             return
 
         collections = (
-            Path(__file__).resolve().parents[2]
-            / "workspace" / "collections"
+            WORKSPACE / "collections"
         ).resolve()
 
         database = Path(self.db.path).resolve()

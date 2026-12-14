@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Autor: Wiktor Czaja (wiki)
 
+from app.core.paths import SETTINGS_NAME
+
 
 DARK_THEME = """
 QWidget {
@@ -276,7 +278,7 @@ def apply_theme(app, mode=None):
 
     settings = QSettings(
         "Wiki",
-        "GameStickDatabaseManager"
+        SETTINGS_NAME
     )
 
     if mode is None:

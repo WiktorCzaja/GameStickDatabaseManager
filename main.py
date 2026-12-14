@@ -3,7 +3,7 @@
 
 import sys
 import time
-from pathlib import Path
+from app.core.paths import ASSETS, initialize_data_dirs
 from PySide6.QtGui import QIcon, QPixmap, QColor
 from PySide6.QtCore import Qt, QCoreApplication
 from PySide6.QtWidgets import QSplashScreen
@@ -20,10 +20,20 @@ from app.core.transaction_recovery import (
 
 def main():
 
+    import os
+
+    if sys.platform.startswith("linux") and os.geteuid() == 0:
+        print(
+            "Run GameStick Database Manager as a regular user.",
+            file=sys.stderr
+        )
+        sys.exit(1)
+
+
     app = QApplication(sys.argv)
     app.setApplicationName("GameStick Database Manager")
     app.setApplicationVersion("1.0")
-    assets = Path(__file__).resolve().parent / "assets"
+    assets = ASSETS
     app.setWindowIcon(QIcon(str(assets / "icon.png")))
 
     apply_language(app)
@@ -58,6 +68,7 @@ def main():
     startup_message(QCoreApplication.translate("Startup", 'Sprawdzanie spójności danych...'))
 
     try:
+        initialize_data_dirs()
         results = recover_pending_transactions()
 
     except Exception as error:

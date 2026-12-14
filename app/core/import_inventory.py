@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Autor: Wiktor Czaja (wiki)
 
+from app.core.paths import DATA_ROOT
+
 import json
 
 from pathlib import Path
@@ -12,7 +14,7 @@ def check_inventory_conflict(root, data):
     root = Path(root).resolve()
 
     workspace = (
-        Path(__file__).resolve().parents[2]
+        DATA_ROOT
         / "workspace"
     ).resolve()
 

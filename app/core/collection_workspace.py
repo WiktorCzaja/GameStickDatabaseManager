@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Autor: Wiktor Czaja (wiki)
 
+from app.core.paths import DATA_ROOT
+
 import json
 import shutil
 
@@ -13,7 +15,7 @@ from app.core.export_list_validator import validate_export_lists
 
 
 WORKSPACE = (
-    Path(__file__).resolve().parents[2]
+    DATA_ROOT
     / "workspace"
     / "collections"
 )

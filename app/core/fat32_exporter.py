@@ -1,6 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Autor: Wiktor Czaja (wiki)
 
+from app.core.paths import EXPORT_TEST_DIR
+from app.core.system_environment import system_environment
+
 import os
 import stat
 import sys
@@ -9,9 +12,7 @@ from pathlib import Path
 
 from app.core.card_detector import ROMS_SIZE
 
-EXPORT_DIR = Path(
-    "/media/wiktor/OS/GameStickExportTest"
-)
+EXPORT_DIR = EXPORT_TEST_DIR
 
 FAT32_TEST_IMAGE = EXPORT_DIR / "fat32_write.img"
 
@@ -80,7 +81,7 @@ def check_fat32_filesystem(image_path):
         capture_output=True,
         text=True,
         timeout=120,
-        env={**os.environ, "LC_ALL": "C"}
+        env=system_environment({"LC_ALL": "C"})
     )
 
     if result.returncode != 0:
@@ -114,7 +115,7 @@ def get_fat32_free_space(image_path):
         capture_output=True,
         text=True,
         timeout=120,
-        env={**os.environ, "LC_ALL": "C"}
+        env=system_environment({"LC_ALL": "C"})
     )
 
     if result.returncode != 0:
@@ -330,7 +331,7 @@ def fat32_rom_exists(image_path, category, filename):
         capture_output=True,
         text=True,
         timeout=30,
-        env={**os.environ, "LC_ALL": "C"}
+        env=system_environment({"LC_ALL": "C"})
     )
 
     if result.returncode == 0:
@@ -369,7 +370,7 @@ def check_fat32_rom_directory(image_path, category):
         capture_output=True,
         text=True,
         timeout=30,
-        env={**os.environ, "LC_ALL": "C"}
+        env=system_environment({"LC_ALL": "C"})
     )
 
     if result.returncode != 0:

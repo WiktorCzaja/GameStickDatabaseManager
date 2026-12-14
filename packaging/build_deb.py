@@ -10,10 +10,10 @@ from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parents[1]
 DIST = PROJECT / "dist"
-VERSION = "1.0"
+VERSION = "1.0-2"
 PACKAGE = "gamestick-database-manager"
 
-HELPERS = Path("/usr/local/lib/gamestick-manager")
+HELPERS = Path(__file__).resolve().parents[1] / "system"
 
 DIST.mkdir(exist_ok=True)
 
@@ -24,7 +24,7 @@ with tempfile.TemporaryDirectory(
 
     root = Path(directory) / "package"
 
-    appdir = root / "usr/share" / PACKAGE
+    appdir = root / "usr/lib" / PACKAGE
     helperdir = root / "usr/lib/gamestick-manager"
     control = root / "DEBIAN"
     bindir = root / "usr/bin"
@@ -40,171 +40,19 @@ with tempfile.TemporaryDirectory(
     ):
         path.mkdir(parents=True, exist_ok=True)
 
-    # Kopia programu
+    # Pakiet PyInstaller
 
-    shutil.copy2(PROJECT / "main.py", appdir)
+    bundle = DIST / "linux" / PACKAGE
 
-    for name in ("app", "assets", "translations"):
-        shutil.copytree(
-            PROJECT / name,
-            appdir / name,
-            ignore=shutil.ignore_patterns(
-                "__pycache__", "*.pyc"
-            )
-        )
+    if not (bundle / PACKAGE).is_file():
+        raise RuntimeError("Brak skompilowanej aplikacji.")
 
-    # Osobny katalog danych uzytkownika
-
-    (appdir / "app/core/paths.py").write_text(
-        '''# SPDX-License-Identifier: GPL-3.0-or-later
-# Autor: Wiktor Czaja (wiki)
-
-import os
-from pathlib import Path
-
-xdg = Path(os.environ.get("XDG_DATA_HOME") or
-           str(Path.home() / ".local/share"))
-
-if not xdg.is_absolute():
-    xdg = Path.home() / ".local/share"
-
-DATA_ROOT = (xdg / "gamestick-database-manager").resolve()
-
-WORKSPACE = DATA_ROOT / "workspace"
-BACKUPS = DATA_ROOT / "backups"
-
-
-def initialize_data_dirs():
-
-    for directory in (
-        DATA_ROOT,
-        WORKSPACE,
-        WORKSPACE / "export",
-        WORKSPACE / "collections",
-        WORKSPACE / "transactions",
-        WORKSPACE / "quarantine",
-        BACKUPS,
-        BACKUPS / "import",
-        BACKUPS / "delete",
-        BACKUPS / "rename"
-    ):
-        directory.mkdir(
-            mode=0o700,
-            parents=True,
-            exist_ok=True
-        )
-''',
-        encoding="utf-8"
+    shutil.copytree(
+        bundle,
+        appdir,
+        symlinks=True,
+        dirs_exist_ok=True
     )
-
-    def add_paths_import(text):
-        return (
-            "from app.core.paths import DATA_ROOT\n\n"
-            + text
-        )
-
-    # Zmiana sciezek w kopii instalacyjnej
-
-    for path in (appdir / "app/core").glob("*.py"):
-
-        text = path.read_text(encoding="utf-8")
-        old = text
-
-        text = text.replace(
-            "Path(__file__).resolve().parents[2]",
-            "DATA_ROOT"
-        )
-
-        if path.name == "backup.py":
-
-            text = text.replace(
-                '''(
-            Path.home()
-            / "GameStickDatabaseManager"
-            / "backups"
-        )''',
-                '(DATA_ROOT / "backups")'
-            )
-
-        text = text.replace(
-            '''Path(
-    "/media/wiktor/OS/GameStickExportTest/export_test.img"
-)''',
-            '(DATA_ROOT / "workspace/image_tests/export_test.img")'
-        )
-
-        text = text.replace(
-            '''Path(
-    "/media/wiktor/OS/GameStickExportTest"
-)''',
-            '(DATA_ROOT / "workspace/image_tests")'
-        )
-
-        text = text.replace(
-            "/usr/local/lib/gamestick-manager/",
-            "/usr/lib/gamestick-manager/"
-        )
-
-        if text != old:
-
-            if "DATA_ROOT" in text:
-                text = add_paths_import(text)
-
-            path.write_text(text, encoding="utf-8")
-
-    # Glowne okno: zasoby pozostaja w katalogu programu
-
-    path = appdir / "app/gui/main_window.py"
-
-    text = path.read_text(encoding="utf-8")
-
-    text = text.replace(
-        '''Path(__file__).resolve().parents[2]
-            / "workspace"''',
-        '''DATA_ROOT
-            / "workspace"'''
-    )
-
-    text = add_paths_import(text)
-
-    path.write_text(text, encoding="utf-8")
-
-    # Osobne ustawienia wersji instalacyjnej
-
-    for path in (appdir / "app/gui").glob("*.py"):
-
-        text = path.read_text(encoding="utf-8")
-
-        text = text.replace(
-            '"GameStickDatabaseManager"',
-            '"GameStickDatabaseManagerInstalled"'
-        )
-
-        path.write_text(text, encoding="utf-8")
-
-    # Inicjalizacja katalogow przed odzyskiwaniem
-
-    path = appdir / "main.py"
-
-    text = path.read_text(encoding="utf-8")
-
-    text = (
-        "from app.core.paths import initialize_data_dirs\n\n"
-        + text
-    )
-
-    old = "        results = recover_pending_transactions()"
-
-    assert old in text
-
-    text = text.replace(
-        old,
-        """        initialize_data_dirs()
-        results = recover_pending_transactions()""",
-        1
-    )
-
-    path.write_text(text, encoding="utf-8")
 
     # Moduly administracyjne
 
@@ -243,7 +91,7 @@ if [ "$(id -u)" -eq 0 ]; then
     exit 1
 fi
 
-exec /usr/bin/python3 /usr/share/gamestick-database-manager/main.py "$@"
+exec /usr/lib/gamestick-database-manager/gamestick-database-manager "$@"
 ''',
         encoding="utf-8"
     )
@@ -327,11 +175,11 @@ License: GPL-3+
     (control / "control").write_text(
         f'''Package: {PACKAGE}
 Version: {VERSION}
-Architecture: all
+Architecture: amd64
 Section: games
 Priority: optional
 Maintainer: Wiktor Czaja (wiki) <wiktorc80@gmail.com>
-Depends: python3 (>= 3.11), python3-pyside6.qtcore, python3-pyside6.qtgui, python3-pyside6.qtwidgets, qt6-translations-l10n, pkexec, polkitd, util-linux, mount, dosfstools, mtools, e2fsprogs
+Depends: libc6 (>= 2.35), python3 (>= 3.10), pkexec | policykit-1, polkitd | policykit-1, coreutils, util-linux, mount, dosfstools, mtools, e2fsprogs, libgl1, libegl1, libglib2.0-0t64 | libglib2.0-0, libdbus-1-3, libfontconfig1, libxkbcommon0, libxkbcommon-x11-0, libxcb-cursor0, libxcb-icccm4, libxcb-keysyms1, libxcb-render-util0, libxcb-image0, libxcb-xkb1, libxcb-shape0, libgtk-3-0t64 | libgtk-3-0
 Description: GameStick Database Manager
  Free and open source application for managing GameStick
  microSD game collections, ROM files and game databases.
@@ -342,14 +190,23 @@ Description: GameStick Database Manager
     # Uprawnienia
 
     for path in root.rglob("*"):
+
+        if path.is_symlink():
+            continue
+
+        if appdir in path.parents:
+            continue
+
         path.chmod(0o755 if path.is_dir() else 0o644)
+
+    (appdir / PACKAGE).chmod(0o755)
 
     launcher.chmod(0o755)
     (helperdir / "card_helper.py").chmod(0o755)
 
     # Kontrola kodu i pozostalosci po wersji deweloperskiej
 
-    for path in root.rglob("*.py"):
+    for path in helperdir.glob("*.py"):
 
         text = path.read_text(encoding="utf-8")
         compile(text, str(path), "exec")
@@ -366,7 +223,7 @@ Description: GameStick Database Manager
 
     # Budowa DEB
 
-    output = DIST / f"{PACKAGE}_{VERSION}_all.deb"
+    output = DIST / f"{PACKAGE}_{VERSION.split("-")[0]}_amd64.deb"
 
     subprocess.run(
         [

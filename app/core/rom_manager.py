@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Autor: Wiktor Czaja (wiki)
 
+from app.core.paths import DATA_ROOT
+
 import os
 import hashlib
 import shutil
@@ -26,7 +28,7 @@ def copy_rom(source, root, category_id):
     root = Path(root).resolve()
 
     workspace = (
-        Path(__file__).resolve().parents[2]
+        DATA_ROOT
         / "workspace"
     ).resolve()
 
@@ -88,7 +90,7 @@ def stage_rom(source, temporary):
     temporary = Path(temporary)
 
     workspace = (
-        Path(__file__).resolve().parents[2]
+        DATA_ROOT
         / "workspace"
     ).resolve()
 
@@ -134,7 +136,7 @@ def publish_rom(temporary, destination, checksum):
     destination = Path(destination)
 
     workspace = (
-        Path(__file__).resolve().parents[2]
+        DATA_ROOT
         / "workspace"
     ).resolve()
 

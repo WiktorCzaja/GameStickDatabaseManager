@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Autor: Wiktor Czaja (wiki)
 
+from app.core.paths import DATA_ROOT
+
 import sqlite3
 from pathlib import Path
 from contextlib import closing
@@ -21,7 +23,7 @@ class GameImporter:
         self.path = Path(path).resolve()
 
         workspace = (
-            Path(__file__).resolve().parents[2]
+            DATA_ROOT
             / "workspace"
         ).resolve()
 

@@ -11,9 +11,12 @@ import struct
 import stat
 import signal
 
-sys.path.insert(0, "/usr/local/lib/gamestick-manager")
+sys.path.insert(0, "/usr/lib/gamestick-manager")
 
 from card_detector import detect_open_card
+from fat32_analyzer import analyze_fat32
+from card_list_reader import read_card_lists
+from card_rom_inventory import read_rom_inventory
 
 
 
@@ -84,7 +87,48 @@ def scan_cards():
 
 
 
-def extract_image():
+def analyze_card():
+
+    cards = scan_cards()
+
+    if len(cards) != 1:
+        raise RuntimeError(
+            "Wymagana dokladnie jedna karta GameStick"
+        )
+
+    card = cards[0]
+
+    with open(card["device"], "rb", buffering=0) as source:
+
+        if not stat.S_ISBLK(os.fstat(source.fileno()).st_mode):
+            raise RuntimeError("Nieprawidlowe urzadzenie")
+
+        if get_disk_sequence(source) != card["diskseq"]:
+            raise RuntimeError("Wykryto podmiane nosnika")
+
+        detected = detect_open_card(source, card["device"])
+
+        if detected is None:
+            raise RuntimeError("Niezgodna struktura karty")
+
+        if get_disk_sequence(source) != card["diskseq"]:
+            raise RuntimeError("Zmiana nosnika")
+
+        usage = analyze_fat32(source, detected)
+
+        if get_disk_sequence(source) != card["diskseq"]:
+            raise RuntimeError("Nosnik zmieniony podczas analizy")
+
+        detected.update(usage)
+        detected["diskseq"] = card["diskseq"]
+
+    return detected
+
+
+def extract_image(
+    with_analysis=False,
+    with_lists=False
+):
 
     cards = scan_cards()
 
@@ -115,6 +159,58 @@ def extract_image():
         if get_disk_sequence(source) != card["diskseq"]:
             raise RuntimeError("Zmiana nosnika")
 
+        if with_analysis:
+
+            usage = analyze_fat32(source, detected)
+
+            if get_disk_sequence(source) != card["diskseq"]:
+                raise RuntimeError("Nosnik zmieniony podczas analizy")
+
+            detected.update(usage)
+            detected["diskseq"] = card["diskseq"]
+
+            if with_lists:
+
+                lists = read_card_lists(source, detected)
+
+                if get_disk_sequence(source) != card["diskseq"]:
+                    raise RuntimeError("Nosnik zmieniony podczas odczytu list")
+
+                detected["lists"] = {
+                    name: len(data)
+                    for name, data in lists.items()
+                }
+
+
+
+            if with_lists:
+
+                inventory = read_rom_inventory(source, detected)
+
+                if get_disk_sequence(source) != card["diskseq"]:
+                    raise RuntimeError("Nosnik zmieniony podczas odczytu inwentarza")
+
+                inventory_data = json.dumps(
+                    inventory,
+                    ensure_ascii=False
+                ).encode("utf-8")
+
+                if len(inventory_data) > 8388608:
+                    raise ValueError("Zbyt duzy inwentarz")
+
+                detected["inventory_size"] = len(inventory_data)
+
+            metadata = json.dumps(detected).encode("utf-8")
+
+            if len(metadata) > 4096:
+                raise RuntimeError("Zbyt duze metadane")
+
+            sys.stdout.buffer.write(
+                struct.pack("<I", len(metadata))
+            )
+
+            sys.stdout.buffer.write(metadata)
+
         source.seek(card["data_offset"])
         remaining = card["data_size"]
 
@@ -134,6 +230,15 @@ def extract_image():
         if get_disk_sequence(source) != card["diskseq"]:
             raise RuntimeError("Nosnik zmieniony podczas odczytu")
 
+        if with_lists:
+
+            for filename in sorted(lists):
+                sys.stdout.buffer.write(lists[filename])
+
+
+
+            sys.stdout.buffer.write(inventory_data)
+
         sys.stdout.buffer.flush()
 
 
@@ -143,10 +248,30 @@ def main():
         sys.exit("Wymagana autoryzacja administratora")
 
     signal.signal(signal.SIGALRM, signal.SIG_DFL)
+    if sys.argv[1:] == ["export-physical"]:
+
+        from card_export_executor import execute_export
+
+        result = execute_export(sys.stdin.buffer)
+        print(json.dumps(result))
+        return
+
     signal.alarm(90)
 
     if sys.argv[1:] == ["scan"]:
         print(json.dumps(scan_cards()))
+
+    elif sys.argv[1:] == ["analyze"]:
+        print(json.dumps(analyze_card()))
+
+    elif sys.argv[1:] == ["extract-collection"]:
+        extract_image(
+            with_analysis=True,
+            with_lists=True
+        )
+
+    elif sys.argv[1:] == ["extract-with-analysis"]:
+        extract_image(with_analysis=True)
 
     elif sys.argv[1:] == ["extract-image"]:
         extract_image()

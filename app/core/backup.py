@@ -3,6 +3,7 @@
 
 import sqlite3
 from pathlib import Path
+from app.core.paths import BACKUPS
 from datetime import datetime
 from contextlib import closing
 from uuid import uuid4
@@ -21,11 +22,7 @@ def create_backup(database_path, backup_dir=None):
         raise FileNotFoundError(source)
 
     if backup_dir is None:
-        backup_dir = (
-            Path.home()
-            / "GameStickDatabaseManager"
-            / "backups"
-        )
+        backup_dir = BACKUPS
 
     backup_dir = Path(backup_dir)
     backup_dir.mkdir(parents=True, exist_ok=True)

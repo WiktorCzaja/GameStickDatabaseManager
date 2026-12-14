@@ -1,8 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Autor: Wiktor Czaja (wiki)
 
+from app.core.paths import DATA_ROOT
+
 import sqlite3
 import subprocess
+from app.core.system_environment import system_environment
 import shutil
 
 from pathlib import Path
@@ -27,7 +30,7 @@ def extract_database(device):
         raise RuntimeError("Brak narzedzia debugfs")
 
     workspace = (
-        Path(__file__).resolve().parents[2]
+        DATA_ROOT
         / "workspace"
     ).resolve()
 
@@ -65,6 +68,7 @@ def extract_database(device):
             cwd=temporary,
             capture_output=True,
             text=True,
+            env=system_environment(),
             check=True
         )
 

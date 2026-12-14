@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Autor: Wiktor Czaja (wiki)
 
+from app.core.paths import DATA_ROOT
+
 import hashlib
 
 from pathlib import Path
@@ -12,7 +14,7 @@ from app.core.durable_storage import (
 )
 
 
-PROJECT = Path(__file__).resolve().parents[2]
+PROJECT = DATA_ROOT
 WORKSPACE = (PROJECT / "workspace").resolve()
 BACKUPS = PROJECT / "backups" / "import"
 

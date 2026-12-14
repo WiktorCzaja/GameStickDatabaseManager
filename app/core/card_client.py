@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Autor: Wiktor Czaja (wiki)
 
+from app.core.paths import DATA_ROOT, HELPER as HELPER_PATH
+
 import sqlite3
 import json
 import struct
@@ -17,8 +19,9 @@ from tempfile import TemporaryDirectory
 from app.core.safe_extractor import extract_database
 from app.core.collection_workspace import create_collection
 from app.core.platform_mapping import PLATFORM_MAPPING
+from app.core.system_environment import system_environment
 
-HELPER = "/usr/local/lib/gamestick-manager/card_helper.py"
+HELPER = str(HELPER_PATH)
 
 
 def download_database():
@@ -52,6 +55,7 @@ def download_database():
                     ],
                     stdout=target,
                     stderr=subprocess.PIPE,
+                    env=system_environment(),
                     timeout=180
                 )
 
@@ -191,7 +195,7 @@ def download_database():
         ext3_data = image.read_bytes()
 
     workspace = (
-        Path(__file__).resolve().parents[2] / "workspace"
+        DATA_ROOT / "workspace"
     )
 
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -383,7 +387,8 @@ def send_physical_export(result, ext3_path, *, allow_dirty_repair=False, allow_u
                 ],
                 stdin=source,
                 stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE
+                stderr=subprocess.PIPE,
+                env=system_environment()
             )
 
         if response.returncode == 126:

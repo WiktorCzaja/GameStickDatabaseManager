@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Autor: Wiktor Czaja (wiki)
 
+from app.core.paths import DATA_ROOT
+
 import json
 import re
 import hashlib
@@ -10,7 +12,7 @@ from pathlib import Path
 from app.core.transaction_journal import JOURNAL_DIR
 from app.core.platform_mapping import get_platform_mapping
 
-PROJECT = Path(__file__).resolve().parents[2]
+PROJECT = DATA_ROOT
 WORKSPACE = (PROJECT / "workspace").resolve()
 BACKUPS = PROJECT / "backups" / "delete"
 QUARANTINE = WORKSPACE / "quarantine"

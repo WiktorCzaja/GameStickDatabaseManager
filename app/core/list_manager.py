@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Autor: Wiktor Czaja (wiki)
 
+from app.core.paths import DATA_ROOT
+
 from app.core.durable_storage import durable_write
 
 def generate_list_entry(
@@ -39,7 +41,7 @@ def append_list_entry(
     path = Path(path).resolve()
 
     workspace = (
-        Path(__file__).resolve().parents[2]
+        DATA_ROOT
         / "workspace"
     ).resolve()
 
@@ -85,7 +87,7 @@ def remove_list_entry(path, rom_filename):
     path = Path(path).resolve()
 
     workspace = (
-        Path(__file__).resolve().parents[2]
+        DATA_ROOT
         / "workspace"
     ).resolve()
 
@@ -127,7 +129,7 @@ def rename_list_entry(path, rom_filename, new_name):
     path = Path(path).resolve()
 
     workspace = (
-        Path(__file__).resolve().parents[2]
+        DATA_ROOT
         / "workspace"
     ).resolve()
 

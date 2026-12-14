@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Autor: Wiktor Czaja (wiki)
 
-from pathlib import Path
+from app.core.paths import SETTINGS_NAME, TRANSLATIONS
 
 from PySide6.QtCore import (
     QSettings,
@@ -14,7 +14,7 @@ def language_settings():
 
     return QSettings(
         "Wiki",
-        "GameStickDatabaseManager"
+        SETTINGS_NAME
     )
 
 
@@ -41,10 +41,7 @@ def apply_language(app):
 
     language = get_language()
 
-    directory = (
-        Path(__file__).resolve().parents[2]
-        / "translations"
-    )
+    directory = TRANSLATIONS
 
     app.translators = []
 

@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Autor: Wiktor Czaja (wiki)
 
+from app.core.paths import DATA_ROOT
+
 import os
 
 from pathlib import Path
@@ -8,7 +10,7 @@ from contextlib import contextmanager
 
 
 LOCK_PATH = (
-    Path(__file__).resolve().parents[2]
+    DATA_ROOT
     / "workspace"
     / "transactions"
     / "transaction.lock"

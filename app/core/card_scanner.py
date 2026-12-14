@@ -3,6 +3,7 @@
 
 import json
 import subprocess
+from app.core.system_environment import system_environment
 
 from app.core.card_detector import detect_card
 
@@ -20,6 +21,7 @@ def scan_cards():
         ],
         capture_output=True,
         text=True,
+        env=system_environment(),
         check=True
     )
 

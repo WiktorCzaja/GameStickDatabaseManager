@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Autor: Wiktor Czaja (wiki)
 
+from app.core.paths import DATA_ROOT
+
 from pathlib import Path
 from datetime import datetime
 from uuid import uuid4
@@ -12,7 +14,7 @@ def quarantine_rom(source):
     source = Path(source).resolve()
 
     workspace = (
-        Path(__file__).resolve().parents[2]
+        DATA_ROOT
         / "workspace"
     ).resolve()
 
@@ -77,7 +79,7 @@ def prepare_quarantine_path(source):
     source = source.resolve()
 
     workspace = (
-        Path(__file__).resolve().parents[2]
+        DATA_ROOT
         / "workspace"
     ).resolve()
 
@@ -129,7 +131,7 @@ def move_rom_to_quarantine(source, destination, checksum):
     destination = Path(destination)
 
     workspace = (
-        Path(__file__).resolve().parents[2]
+        DATA_ROOT
         / "workspace"
     ).resolve()
 
@@ -233,7 +235,7 @@ def restore_quarantined_rom(source, destination, checksum):
     destination = Path(destination)
 
     workspace = (
-        Path(__file__).resolve().parents[2]
+        DATA_ROOT
         / "workspace"
     ).resolve()
 

@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Autor: Wiktor Czaja (wiki)
 
+from app.core.paths import DATA_ROOT
+
 import json
 from pathlib import Path
 from uuid import uuid4
@@ -13,7 +15,7 @@ from app.core.durable_storage import (
 
 
 JOURNAL_DIR = (
-    Path(__file__).resolve().parents[2]
+    DATA_ROOT
     / "workspace"
     / "transactions"
 )
