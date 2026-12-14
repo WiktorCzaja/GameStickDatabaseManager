@@ -18,3 +18,7 @@ Version: 6.12.1
 https://code.qt.io/qt/qtwayland.git
 966a42a19fcde2ff0cee3e0cd692237eef9bfb3d
 
+
+qtimageformats
+https://code.qt.io/qt/qtimageformats.git
+032f617fbb10c3116e1cf23b630974f9f729efd1
