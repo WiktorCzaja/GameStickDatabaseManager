@@ -150,13 +150,19 @@ StartupNotify=true
     # Licencja i autor
 
     (docdir / "copyright").write_text(
-        '''Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+        '''GameStick Database Manager - Copyright and licensing information
 Upstream-Name: GameStick Database Manager
 Upstream-Contact: Wiktor Czaja (wiki)
 
-Files: *
 Copyright: 2026 Wiktor Czaja (wiki)
 License: GPL-3+
+
+The above copyright and license apply to the original
+GameStick Database Manager application source code.
+
+Bundled third-party components retain their respective
+copyrights and licenses. See the licenses directory
+for third-party licensing information.
 
 License: GPL-3+
  This program is free software: you can redistribute it and/or
@@ -169,6 +175,9 @@ License: GPL-3+
 ''',
         encoding="utf-8"
     )
+
+    shutil.copy2(PROJECT / "LICENSE", docdir / "LICENSE")
+    shutil.copytree(PROJECT / "packaging/licenses", docdir / "licenses")
 
     # Zaleznosci
 

@@ -1,0 +1,20 @@
+Component: pyside-setup
+Version: 6.12.1
+https://code.qt.io/pyside/pyside-setup.git
+64a6b68ee0c82fe10e73235113f6362593c33a9a
+
+Component: qtbase
+Version: 6.12.1
+https://code.qt.io/qt/qtbase.git
+5af1a37e31a869cd6eb8a73d82e2c71a450e6634
+
+Component: qtsvg
+Version: 6.12.1
+https://code.qt.io/qt/qtsvg.git
+ce2d9787bf7c6e4d9ab79b33b99ebbcfec7aef00
+
+Component: qtwayland
+Version: 6.12.1
+https://code.qt.io/qt/qtwayland.git
+966a42a19fcde2ff0cee3e0cd692237eef9bfb3d
+
